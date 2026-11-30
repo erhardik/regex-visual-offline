@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Regex Lab — Offline Regex Tester</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#121a2b;--panel2:#0e1626;--line:#26334a;--text:#e8edf7;--muted:#9aa8bf;--accent:#61d5c2;--accent2:#7aa7ff;--yellow:#f5c66a;--red:#ff7b86;--green:#73dca3}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}header{padding:18px 24px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:#0d1424}header .logo{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;color:#08111c;font-weight:900;font-size:20px}header h1{font-size:20px;margin:0}header p{margin:2px 0 0;color:var(--muted);font-size:12px}.offline{margin-left:auto;border:1px solid #276e62;color:var(--accent);border-radius:99px;padding:5px 10px;font-size:12px}
+main{max-width:1500px;margin:auto;padding:18px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(320px,.85fr);gap:16px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;min-width:0}.panelhead{padding:12px 15px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px}.panelhead h2{font-size:14px;margin:0;font-weight:700}.panelbody{padding:15px}.fieldlabel{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:12px;margin-bottom:7px}.patternwrap{display:flex;background:var(--panel2);border:1px solid var(--line);border-radius:9px;overflow:hidden}.slash{padding:11px 9px;color:var(--muted);font-family:ui-monospace,monospace}.patternwrap input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:#f5d78e;font:14px ui-monospace,SFMono-Regular,Consolas,monospace;padding:11px 0}.flags{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.flag{display:flex;align-items:center;gap:5px;padding:5px 9px;border:1px solid var(--line);border-radius:7px;color:var(--muted);font-size:12px}.flag input{accent-color:var(--accent)}.textinput{width:100%;min-height:230px;resize:vertical;background:var(--panel2);border:1px solid var(--line);border-radius:9px;color:var(--text);padding:12px;font:13px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;outline:none}.textinput:focus,.patternwrap:focus-within{border-color:var(--accent2)}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.btn{border:1px solid var(--line);background:#1a263b;color:var(--text);border-radius:8px;padding:8px 12px;cursor:pointer;font-size:12px}.btn:hover{border-color:var(--accent2)}.btn.primary{background:var(--accent);border-color:var(--accent);color:#07131c;font-weight:700}.status{font-size:12px;color:var(--muted)}.status.error{color:var(--red)}.status.good{color:var(--green)}.rightcol{display:flex;flex-direction:column;gap:16px}.resultbox{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:12px;min-height:120px;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.7 ui-monospace,monospace}.hit{background:#f5c66a;color:#201707;border-radius:3px;padding:1px 0}.hit:nth-of-type(2n){background:#79d9c4}.subhead{color:var(--muted);font-size:12px;margin:0 0 8px}.matchlist{display:flex;flex-direction:column;gap:8px;max-height:300px;overflow:auto}.matchitem{border:1px solid var(--line);border-radius:8px;padding:9px 10px;background:#111a2a}.matchtop{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted);margin-bottom:5px}.matchvalue{font-family:ui-monospace,monospace;overflow-wrap:anywhere;color:var(--accent)}.groups{margin-top:7px;color:var(--muted);font-size:12px}.groups span{color:var(--text)}.explain{font:12px/1.7 ui-monospace,monospace;color:#c5d2e8}.explain .tok{color:var(--yellow)}.replacearea{min-height:70px}.replacepreview{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:10px;font:12px/1.6 ui-monospace,monospace;max-height:180px;overflow:auto}.footer{max-width:1500px;margin:0 auto;padding:0 18px 20px;color:var(--muted);font-size:11px}.small{font-size:11px;color:var(--muted)}select{background:#1a263b;color:var(--text);border:1px solid var(--line);border-radius:7px;padding:6px}.empty{color:var(--muted);font-size:12px}.statrow{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.stat{border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:12px;color:var(--muted)}.stat strong{color:var(--text);margin-right:4px}
+@media(max-width:900px){main{grid-template-columns:1fr;padding:12px}.rightcol{display:grid;grid-template-columns:1fr}header{padding:14px}.offline{margin-left:0}}@media(max-width:540px){.panelbody{padding:11px}.textinput{min-height:180px}.panelhead{padding:11px}}
+
+.tabs{max-width:1500px;margin:16px auto 0;padding:0 18px;display:flex;gap:8px}.tabbtn{border:1px solid var(--line);background:#121a2b;color:var(--muted);padding:10px 18px;border-radius:10px 10px 0 0;cursor:pointer;font-weight:700}.tabbtn.active{background:var(--accent);color:#07131c;border-color:var(--accent)}.tabpage{display:none}.tabpage.active{display:block}.samplewrap{max-width:1500px;margin:0 auto;padding:18px}.sampleintro{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px}.sampleintro h2{margin:0;font-size:18px}.samplefilters{display:flex;gap:8px;flex-wrap:wrap}.samplefilters input,.samplefilters select{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:9px 11px}.samplegrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.samplecard{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}.samplecard h3{font-size:14px;margin:0 0 5px}.samplemeta{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}.sampletag{font-size:10px;color:var(--accent);border:1px solid #276e62;border-radius:20px;padding:3px 7px}.sampledesc{color:var(--muted);font-size:12px;margin:8px 0}.samplecode{font:12px/1.6 ui-monospace,monospace;background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:9px;white-space:pre-wrap;overflow-wrap:anywhere;margin:7px 0}.sampleactions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sampleactions .btn{padding:7px 10px}.samplecount{color:var(--muted);font-size:12px}.noresults{grid-column:1/-1;color:var(--muted);padding:24px;text-align:center;border:1px dashed var(--line);border-radius:10px}
+@media(max-width:720px){.samplegrid{grid-template-columns:1fr}.samplewrap{padding:12px}.tabs{padding:0 12px}}
+</style>
+</head>
+<body>
+<header><div class="logo">.*</div><div><h1>Regex Lab</h1><p>Regular expression tester, matcher &amp; debugger-style helper</p></div><div class="offline">● Works offline · Single HTML</div></header>
+<nav class="tabs" aria-label="Main tabs"><button class="tabbtn active" data-tab="tester">Regex Tester</button><button class="tabbtn" data-tab="samples">Sample</button></nav>
+<div id="tester-page" class="tabpage active">
+<main>
+<section class="panel">
+ <div class="panelhead"><h2>Regular Expression</h2><span class="small">JavaScript regex engine</span></div>
+ <div class="panelbody">
+  <div class="fieldlabel"><span>Pattern</span><span>Enter expression without slashes</span></div>
+  <div class="patternwrap"><span class="slash">/</span><input id="pattern" spellcheck="false" value="(\w+)@(\w+\.\w+)" aria-label="Regular expression pattern"><span class="slash">/</span></div>
+  <div class="flags" aria-label="Regex flags">
+   <label class="flag"><input type="checkbox" id="flag-g" checked> g <span>global</span></label><label class="flag"><input type="checkbox" id="flag-i"> i <span>ignore case</span></label><label class="flag"><input type="checkbox" id="flag-m"> m <span>multiline</span></label><label class="flag"><input type="checkbox" id="flag-s"> s <span>dotAll</span></label><label class="flag"><input type="checkbox" id="flag-u" checked> u <span>unicode</span></label><label class="flag"><input type="checkbox" id="flag-y"> y <span>sticky</span></label>
+  </div>
+  <div class="toolbar"><button class="btn primary" id="run">Run regex</button><button class="btn" id="clear">Clear</button><button class="btn" id="sample">Load sample</button><span id="status" class="status" role="status">Ready</span></div>
+  <div class="fieldlabel"><span>Test string</span><span id="charcount">0 characters</span></div>
+  <textarea id="test" class="textinput" spellcheck="false">Contact: hardik@gmail.com
+Student: abc123@ljku.edu.in
+Invalid: abc@</textarea>
+ </div>
+</section>
+<div class="rightcol">
+ <section class="panel"><div class="panelhead"><h2>Match results</h2><span class="small" id="matchcount">0 matches</span></div><div class="panelbody"><div class="statrow"><div class="stat"><strong id="statmatches">0</strong>matches</div><div class="stat"><strong id="statgroups">0</strong>capture groups</div></div><div class="fieldlabel"><span>Highlighted test string</span><button class="btn" id="copytext">Copy text</button></div><div id="highlight" class="resultbox"></div><p class="subhead" style="margin-top:14px">Individual matches</p><div id="matches" class="matchlist"><div class="empty">Run a pattern to see matches.</div></div></div></section>
+ <section class="panel"><div class="panelhead"><h2>Replace</h2><span class="small">Preview only</span></div><div class="panelbody"><div class="fieldlabel"><span>Replacement string</span><span>$1 = capture group 1</span></div><textarea id="replacement" class="textinput replacearea" spellcheck="false" placeholder="e.g. $1 [at] $2"></textarea><div class="toolbar"><button class="btn" id="replacebtn">Preview replacement</button><button class="btn" id="copyreplace">Copy result</button></div><div id="replacepreview" class="replacepreview">Replacement preview will appear here.</div></div></section>
+ <section class="panel"><div class="panelhead"><h2>Pattern breakdown</h2><span class="small">Basic explanation</span></div><div class="panelbody"><div id="explanation" class="explain">Enter a pattern to see a simple breakdown.</div><p class="small" style="margin-top:10px">This is a lightweight helper, not a complete regex debugger. JavaScript regex syntax is used.</p></div></section>
+</div>
+</main>
+</div>
+<section id="samples-page" class="tabpage"><div class="samplewrap">
+ <div class="sampleintro"><div><h2>Regex Sample Library</h2><p class="small">93 guided examples · beginner to advanced · fully offline</p></div><div class="samplefilters"><input id="sample-search" type="search" placeholder="Search examples, concepts…" aria-label="Search samples"><select id="sample-category" aria-label="Filter category"><option value="all">All topics</option></select><select id="sample-level" aria-label="Filter difficulty"><option value="all">All levels</option><option value="Beginner">Beginner</option><option value="Intermediate">Intermediate</option><option value="Advanced">Advanced</option></select></div></div>
+ <div class="samplecount" id="sample-count">93 samples</div><div class="samplegrid" id="sample-grid"></div>
+</div></section>
+<div class="footer">Completely self-contained: no CDN, external fonts, libraries, or network requests. Save this file and open it in any modern browser.</div>
+<script>
+(() => {
+ const $ = id => document.getElementById(id);
+ const sampleRows = [
+// category, title, level, concept, pattern, test string, flags, task, replacement
+['Basics','Find a literal word','Beginner','A word matches exactly as written.','cat','A cat, a catalog, and a dog.','g','Find every occurrence of cat.',''],
+['Basics','Find a literal digit','Beginner','A literal digit matches that exact character.','7','Room 7, floor 17, room 2.','g','Find each digit 7.',''],
+['Basics','Escape a dot','Beginner','A dot is special; \\. matches a real period.','\\.','site.com and siteXcom','g','Find literal dots.',''],
+['Basics','Escape a plus sign','Beginner','Escape punctuation when you want it literally.','\\+','C++ and C# and Java','g','Find plus signs.',''],
+['Basics','Find a space','Beginner','A space in the pattern matches a space.','hello world','hello world; hello-world','g','Match the exact phrase.',''],
+['Basics','Ignore letter case','Beginner','The i flag matches uppercase and lowercase.','hello','Hello HELLO hElLo','gi','Find all case variations.',''],
+['Basics','Match a question mark','Beginner','Escape ? because it is a quantifier.','\\?','Really? Yes! No?','g','Find question marks.',''],
+['Basics','Match parentheses','Beginner','Escape parentheses to match them as text.','\\(ok\\)','(ok) [ok] (no)','g','Find the exact parenthesized word.',''],
+['Basics','Match a hashtag','Beginner','A # is literal in JavaScript regex.','#\w+','Topics: #python #Regex #123','g','Find hashtags and their names.',''],
+['Basics','Match a currency symbol','Beginner','Escape $ because it is an end anchor.','\\$\d+','Pay $25 or $100; not 5 dollars.','g','Find dollar amounts.',''],
+['Character classes','Any digit','Beginner','\\d matches one digit from 0 to 9.','\\d','A1 B22 C333','g','Find individual digits.',''],
+['Character classes','Any non-digit','Beginner','\\D matches a character that is not a digit.','\\D','A1 B2','g','Find non-digit characters.',''],
+['Character classes','Word characters','Beginner','\\w matches letters, digits, and underscore.','\\w+','user_name 42 hello-world','g','Find word-like chunks.',''],
+['Character classes','Whitespace','Beginner','\\s matches spaces, tabs, and line breaks.','\\s+','one   two\nthree','g','Find whitespace runs.','[space]'],
+['Character classes','Custom character set','Beginner','[aeiou] matches any one listed vowel.','[aeiou]','Regex is useful for beginners.','gi','Find vowels.',''],
+['Character classes','Character range','Beginner','[A-Z] matches one uppercase English letter.','[A-Z]','LJ University 2026','g','Find uppercase letters.',''],
+['Character classes','Negated character set','Beginner','[^0-9] matches any character except digits.','[^0-9]+','A12-B34','g','Find groups without digits.',''],
+['Character classes','Letters only','Beginner','Combine ranges to match alphabetic letters.','[A-Za-z]+','Hello 2026 Gujarati','g','Extract alphabetic words.',''],
+['Character classes','Letters and digits','Beginner','Add ranges and underscore to a custom set.','[A-Za-z0-9_]+','user_7; student-2','g','Find identifiers.',''],
+['Character classes','Non-whitespace token','Beginner','\\S+ finds chunks separated by whitespace.','\\S+','red blue\ngreen','g','Find each token.',''],
+['Quantifiers','Zero or more','Beginner','* repeats the previous token zero or more times.','ab*c','ac abc abbc abbbc axc','g','Find c with optional b repeats.',''],
+['Quantifiers','One or more','Beginner','+ requires at least one repetition.','ab+c','ac abc abbc','g','Notice that ac does not match.',''],
+['Quantifiers','Optional character','Beginner','? makes the previous token optional.','colou?r','color colour colouur','gi','Match US and UK spelling.',''],
+['Quantifiers','Exact repetition','Beginner','{3} means exactly three repetitions.','\\d{3}','12 123 1234 9876','g','Find exactly three-digit sequences.',''],
+['Quantifiers','Repetition range','Beginner','{2,4} matches between two and four repetitions.','\\d{2,4}','1 12 123 1234 12345','g','Find 2–4 digit runs.',''],
+['Quantifiers','At least N','Beginner','{2,} means two or more repetitions.','a{2,}','a aa aaa aaaa b','g','Find repeated a characters.',''],
+['Quantifiers','Lazy matching','Intermediate','? after a quantifier makes it lazy.','<.*?>','<b>bold</b><i>italic</i>','g','Match each smallest tag-like segment.',''],
+['Quantifiers','Greedy matching','Intermediate','Greedy * takes as much as it can.','<.*>','<b>bold</b><i>italic</i>','g','Compare with the lazy version.',''],
+['Quantifiers','Optional group','Intermediate','A group followed by ? is optional.','(https?://)?\w+\.com','site.com https://site.com','g','Match domain with or without protocol.',''],
+['Quantifiers','Repeated words','Intermediate','A group plus quantifier repeats a whole token.','(ha)+','ha haha hahahaha h','g','Find repeated ha sequences.',''],
+['Validation','Digits-only input','Beginner','Anchors ensure the entire string is digits.','^\\d+$','12345\n12a\n\n987','gm','Check each line for digits only.',''],
+['Validation','Letters-only name','Beginner','Anchors and a character class validate a name.','^[A-Za-z]+$','Hardik\nHardik Shah\nRiya','gm','Which lines contain only letters?',''],
+['Validation','Username rule','Intermediate','Start/end anchors and allowed characters.','^[A-Za-z][A-Za-z0-9_]{3,15}$','hardik_7\n7hardik\nabc\nstudent_name_123456','gm','Validate a 4–16 character username.',''],
+['Validation','Basic email shape','Intermediate','A practical basic email pattern; not full email standards.','^[\\w.+-]+@[\\w.-]+\\.[A-Za-z]{2,}$','a@b.com\nfirst.last@ljku.edu.in\nnot-an-email','gm','Validate each line as a basic email.',''],
+['Validation','Indian mobile format','Intermediate','10 digits beginning with 6, 7, 8, or 9.','^[6-9]\\d{9}$','9876543210\n1234567890\n91234','gm','Validate Indian mobile-number shape.',''],
+['Validation','PIN code','Beginner','Six digits, first digit non-zero.','^[1-9]\\d{5}$','380015\n012345\n12345','gm','Validate six-digit PIN codes.',''],
+['Validation','Date shape YYYY-MM-DD','Intermediate','Checks format only, not calendar validity.','^\\d{4}-\\d{2}-\\d{2}$','2026-11-30\n30-11-2026\n2026-2-3','gm','Check the date format.',''],
+['Validation','24-hour time shape','Intermediate','Hour 00–23 and minute 00–59.','^(?:[01]\\d|2[0-3]):[0-5]\\d$','09:30\n23:59\n24:10\n7:05','gm','Validate a 24-hour time.',''],
+['Validation','Hex color','Intermediate','A # followed by 3 or 6 hexadecimal digits.','^#(?:[A-Fa-f0-9]{3}|[A-Fa-f0-9]{6})$','#09f\n#FF8800\n#GGGGGG','gm','Validate common hex color formats.',''],
+['Validation','Strong-ish password shape','Intermediate','At least 8 chars, one lowercase, uppercase, digit, and symbol.','^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[^A-Za-z0-9]).{8,}$','Hardik@123\npassword\nAb1!xyz','gm','Practice lookaheads; real password policy may differ.',''],
+['Finding','Find words','Beginner','\\b marks word boundaries.','\\b\w+\\b','Hello, regex students!','g','Find individual words.',''],
+['Finding','Find whole word only','Beginner','Boundaries prevent matching inside longer words.','\\bcat\\b','cat catalog scatter cat!','g','Find standalone cat only.',''],
+['Finding','Find line starting with TODO','Beginner','^ with m flag anchors at each line start.','^TODO:.*','TODO: fix bug\nNote: done\nTODO: add tests','gm','Find TODO lines.',''],
+['Finding','Find line ending in semicolon','Beginner','$ with m flag anchors line endings.',';+$','let a=1;\nprint(a)\nlet b=2;;','gm','Find semicolon endings.',''],
+['Finding','Extract file extensions','Beginner','Capture the extension after the final dot in a filename.','\\.([A-Za-z0-9]+)$','notes.txt\nphoto.jpeg\narchive.tar.gz','gm','Find final extensions.',''],
+['Finding','Extract hashtags','Beginner','Capture tag letters, digits, and underscore.','#([A-Za-z0-9_]+)','Learning #Python and #Regex101','g','Capture the tag text after #.',''],
+['Finding','Extract names and ages','Intermediate','Groups capture separate pieces of information.','Name:\\s*(\\w+),\\s*Age:\\s*(\\d+)','Name: Riya, Age: 21\nName: Aman, Age: 19','g','Capture name and age.',''],
+['Finding','Find repeated adjacent word','Intermediate','A backreference \\1 repeats the first captured word.','\\b(\\w+)\\s+\\1\\b','This is is a test test.','gi','Find duplicated words.',''],
+['Finding','Find HTML-like tags','Intermediate','Capture tag names; this is for learning, not parsing HTML.','<([A-Za-z][A-Za-z0-9]*)\\b[^>]*>','<h1>Title</h1><img src="x">','g','Find opening tags and capture names.',''],
+['Finding','Find quoted text','Intermediate','A capture group extracts text inside matching quotes.','"([^"]*)"','Say "hello" and "regex".','g','Capture the quoted phrases.',''],
+['Finding','Find IPv4-like addresses','Intermediate','Finds four 1–3 digit groups; does not validate 0–255.','\\b(?:\\d{1,3}\\.){3}\\d{1,3}\\b','IP 192.168.1.10 and 999.1.1.1','g','Locate IP-shaped strings.',''],
+['Finding','Find URLs (simple)','Intermediate','A practical URL-like pattern for examples.','https?://[^\\s]+','Visit https://example.com or http://ljku.edu.in','gi','Find web links.',''],
+['Finding','Capture CSV-like fields','Intermediate','Captures comma-separated simple fields; quoted commas need a parser.','([^,]+),?','Aman,21,Ahmedabad','g','Capture each field.',''],
+['Splitting','Split on spaces','Beginner','Use a whitespace pattern to identify separators.','\\s+','red   green blue','g','Use this pattern with JavaScript split().',''],
+['Splitting','Split on comma with optional spaces','Beginner','Match comma plus surrounding whitespace. ',',\\s*','apple, banana,  mango','g','Split into clean list items.',''],
+['Splitting','Split on pipe','Beginner','Escape | because it means OR.','\\|','Java|Python|C++','g','Split pipe-separated values.',''],
+['Splitting','Split sentences','Intermediate','Split after punctuation followed by whitespace.','(?<=[.!?])\\s+','Hello! How are you? I am fine.','g','Split into sentence-like pieces.',''],
+['Splitting','Split camelCase boundary','Intermediate','Find boundary between lowercase/digit and uppercase.','(?<=[a-z0-9])(?=[A-Z])','studentName totalMarks getData','g','Split camelCase using zero-width boundaries.',''],
+['Splitting','Split before digits','Intermediate','A lookahead creates a boundary before each digit.','(?=\\d)','Room12Floor3','g','Split before numeric characters.',''],
+['Splitting','Split path components','Beginner','Slash is a literal separator.','/','home/user/projects/regex.html','g','Split a path into components.',''],
+['Splitting','Split multiple delimiters','Beginner','A character class treats comma, semicolon, or pipe as separator.','[,;|]','red,green;blue|yellow','g','Split on any listed delimiter.',''],
+['Splitting','Split lines','Beginner','\\r?\\n handles LF and CRLF line breaks.','\\r?\\n','first line\nsecond line\nthird line','g','Split text into lines.',''],
+['Splitting','Split key-value pairs','Intermediate','Split around equals sign with optional spaces.','\\s*=\\s*','name = Hardik; city=Ahmedabad','g','Try splitting each key=value string.',''],
+['Replacing','Remove extra spaces','Beginner','Replace repeated whitespace with one space.','\\s+','Regex   makes\n text   tidy','g','Replace with one ordinary space.',' '],
+['Replacing','Remove digits','Beginner','Replace every digit with nothing.','\\d','Room 12, block 3','g','Remove digits from text.',''],
+['Replacing','Mask mobile number','Intermediate','Capture first and last digits; mask the middle.','^(\\d{2})\\d{6}(\\d{2})$','9876543210','g','Replace the middle six digits with stars.','$1******$2'],
+['Replacing','Swap first and last name','Intermediate','Use capture groups in replacement.','^(\\w+)\\s+(\\w+)$','Hardik Shah','g','Reverse the name order using groups.','$2, $1'],
+['Replacing','Convert date format','Intermediate','Capture year, month, day and reorder them.','^(\\d{4})-(\\d{2})-(\\d{2})$','2026-11-30','g','Change YYYY-MM-DD to DD/MM/YYYY.','$3/$2/$1'],
+['Replacing','Add brackets to words','Beginner','Replace each word with a captured word in brackets.','\\b(\\w+)\\b','Regex is fun','g','Wrap each matched word in square brackets.','[$1]'],
+['Replacing','Change repeated punctuation','Beginner','Match a punctuation run and replace with one mark.','[!?]{2,}','Wow!!! Really?? Great!!!!','g','Replace each repeated punctuation run with one exclamation mark.','!'],
+['Replacing','Convert snake_case to camelCase','Advanced','Capture underscore and next letter; replacement uppercases via function in JS, not supported in replacement field.','_([a-z])','student_name total_marks','g','Use as a pattern exercise; replacement field supports $1 but not case conversion.','$1'],
+['Groups','Capturing group','Beginner','Parentheses store a matched substring.','(\\d{4})','Year 2024, year 2026','g','Capture each four-digit year.',''],
+['Groups','Non-capturing group','Intermediate','(?:...) groups alternatives without a capture number.','(?:cat|dog)','cat dog cow','g','Match cat or dog.',''],
+['Groups','Alternation OR','Beginner','| means either alternative.','red|blue','red green blue black','g','Find red or blue.',''],
+['Groups','Named capture group','Intermediate','(?<name>...) assigns a readable group name.','(?<first>\\w+) (?<last>\\w+)','Hardik Shah\nRiya Patel','g','Capture first and last name by name.',''],
+['Groups','Backreference','Intermediate','\\1 matches the same text as capture group 1.','(\\w+)\\s+\\1','go go, no yes, bye bye','g','Find repeated words.',''],
+['Groups','Optional country code','Intermediate','A non-capturing optional prefix.','(?:\\+91[- ]?)?([6-9]\\d{9})','+91 9876543210\n9876543210','g','Capture the 10-digit mobile number.',''],
+['Advanced','Positive lookahead','Advanced','(?=...) requires a condition ahead without consuming it.','\\w+(?=\.)','file.txt image.png archive.tar.gz','g','Find filename words before a dot.',''],
+['Advanced','Negative lookahead','Advanced','(?!...) excludes a match followed by a condition.','foo(?!bar)','foobar foo food','g','Match foo not followed by bar.',''],
+['Advanced','Positive lookbehind','Advanced','(?<=...) requires a condition immediately before.','(?<=₹)\\d+','Cost ₹500, $25, ₹1200','g','Find numbers preceded by rupee symbol.',''],
+['Advanced','Negative lookbehind','Advanced','(?<!...) excludes a condition immediately before.','(?<!\\$)\\b\\d+','₹500, $25, 1200','g','Find numbers not preceded by dollar sign.',''],
+['Advanced','Word boundary and punctuation','Intermediate','Boundary plus class captures words while excluding punctuation.','\\b[A-Za-z]+\\b','Regex, patterns; and matching!','g','Find alphabetic words.',''],
+['Advanced','Balanced? Not with simple regex','Advanced','Regex is not ideal for nested balanced parentheses.','\\([^()]*\\)','f(a) and f(g(a))','g','Match only simple non-nested parentheses.',''],
+['Practical','Extract student IDs','Intermediate','A prefix followed by a fixed number of digits.','LJ\\d{5}','LJ12345, LJIET, LJ123','gi','Find student ID-shaped strings.',''],
+['Practical','Validate course code','Intermediate','Two to four letters, hyphen, and three digits.','^[A-Z]{2,4}-\\d{3}$','CS-101\nMECH-204\nC-12','gm','Validate course-code format.',''],
+['Practical','Find marks out of 100','Intermediate','Match 0–100 using alternatives and anchors.','^(?:100|[1-9]?\\d)$','0\n9\n85\n100\n101\n-1','gm','Check each line is a number from 0 to 100.',''],
+['Practical','Validate file name','Intermediate','Allow letters, digits, underscore, hyphen and one extension.','^[A-Za-z0-9_-]+\\.[A-Za-z0-9]{2,5}$','report.pdf\nmy-file_2.docx\nwrong name.txt','gm','Validate simple filenames.',''],
+['Practical','Find TODO / FIXME comments','Intermediate','Alternation finds either marker.','\\b(?:TODO|FIXME)\\b.*','// TODO: complete this\n// FIXME: check null\n// Done','gmi','Find developer reminder lines.',''],
+['Practical','Extract time from log','Intermediate','Capture time and log level.','^(\\d{2}:\\d{2}:\\d{2})\\s+\\[(INFO|WARN|ERROR)\\]','09:12:05 [INFO] Started\n09:12:08 [ERROR] Failed','gm','Capture timestamp and severity.',''],
+['Practical','Find duplicate separators','Beginner','A backreference checks for the same separator twice.','([,;])\\1','a,,b; c;;d; e','g','Find doubled comma or semicolon.',''],
+['Practical','Trim leading and trailing whitespace','Beginner','Anchors with whitespace runs identify outer spaces.','^\\s+|\\s+$','   hello world   ','g','Replace matches with empty text.',''],
+['Practical','Find text between markers','Intermediate','Capture text between START and END markers.','START(.*?)END','STARTalphaEND and STARTbetaEND','g','Extract the content between markers.',''],
+['Practical','Match a simple bracketed value','Intermediate','A character class captures text inside square brackets.','\\[([^\\]]+)\\]','Status [Approved], [Pending]','g','Capture bracket contents.','']
+ ];
+ const samples=sampleRows.map((r,i)=>({id:i+1,category:r[0],title:r[1],level:r[2],concept:r[3],pattern:r[4],text:r[5],flags:r[6],task:r[7],replacement:r[8]}));
+
+ const pattern=$('pattern'), test=$('test'), status=$('status');
+ let lastRegex=null, lastMatches=[];
+ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ function getFlags(){return ['g','i','m','s','u','y'].filter(f=>$('flag-'+f).checked).join('')}
+ function explain(p){
+  if(!p){$('explanation').textContent='Enter a pattern to see a simple breakdown.';return}
+  const tokens=[];let i=0;
+  while(i<p.length){let c=p[i],label='';
+   if(c==='\\'&&i+1<p.length){let n=p[i+1];const map={d:'digit (0–9)',D:'non-digit',w:'word character',W:'non-word character',s:'whitespace',S:'non-whitespace',b:'word boundary',B:'non-word boundary',n:'newline',t:'tab'};label='\\'+n+' — '+(map[n]||'escaped character');i+=2}
+   else if(c==='['){let j=i+1,escaped=false;for(;j<p.length;j++){if(!escaped&&p[j]===']')break;if(!escaped&&p[j]==='\\')escaped=true;else escaped=false}label=p.slice(i,Math.min(j+1,p.length))+' — character set';i=Math.min(j+1,p.length)}
+   else if(c==='('){if(p.slice(i,i+3)==='(?<')label='(?<… — named capture group';else if(p.slice(i,i+2)==='(?:')label='(?: — non-capturing group';else if(p.slice(i,i+2)==='(?')label='(?… — special group / lookaround';else label='( — capturing group';i++}
+   else if(c===')'){label=') — end group';i++}
+   else if('*+?'.includes(c)){label=c+' — quantifier (repeat / optional)';i++;if(p[i]==='?'){label+=' (lazy)';i++}else if(p[i]==='+'){label+=' (possessive not supported in JS)';i++}}
+   else if(c==='{'){let j=p.indexOf('}',i);if(j>=0){label=p.slice(i,j+1)+' — repetition count';i=j+1}else{label='{ — literal or incomplete quantifier';i++}}
+   else if('^$'.includes(c)){label=c+' — '+(c==='^'?'start':'end')+' anchor';i++}
+   else if('.'.includes(c)){label='. — any character (except line breaks unless s flag)';i++}
+   else if('|'.includes(c)){label='| — alternation (OR)';i++}
+   else {label=c+' — literal character';i++}
+   tokens.push(label)
+  }
+  $('explanation').innerHTML=tokens.map(t=>'<div><span class="tok">'+esc(t.split(' — ')[0])+'</span> '+esc(t.split(' — ').slice(1).join(' — '))+'</div>').join('')||'Empty pattern matches positions.';
+ }
+ function run(){
+  const p=pattern.value, flags=getFlags(), str=test.value;
+  $('charcount').textContent=str.length+' characters';
+  try{lastRegex=new RegExp(p,flags);status.className='status good';status.textContent='Valid regex';}
+  catch(e){lastRegex=null;lastMatches=[];status.className='status error';status.textContent=e.message;$('highlight').textContent=str;$('matches').innerHTML='<div class="empty">Invalid pattern. Correct the expression and run again.</div>';$('matchcount').textContent='0 matches';$('statmatches').textContent='0';$('statgroups').textContent='0';explain(p);return}
+  lastMatches=[];let m;const re=new RegExp(lastRegex.source,lastRegex.flags.includes('g')?lastRegex.flags:lastRegex.flags+'g');let guard=0;
+  while((m=re.exec(str))!==null&&guard++<10000){lastMatches.push({value:m[0],index:m.index,groups:Array.from(m).slice(1),named:m.groups||null});if(m[0]===''){re.lastIndex++;if(re.lastIndex>str.length)break}}
+  const ranges=lastMatches.map(x=>[x.index,x.index+x.value.length]);let out='',pos=0;
+  ranges.forEach(([a,b],i)=>{if(a<pos)return;out+=esc(str.slice(pos,a));out+='<span class="hit" title="Match '+(i+1)+'">'+(b>a?esc(str.slice(a,b)):'∅')+'</span>';pos=b});out+=esc(str.slice(pos));$('highlight').innerHTML=out||'<span class="empty">(empty string)</span>';
+  $('matchcount').textContent=lastMatches.length+' match'+(lastMatches.length===1?'':'es');$('statmatches').textContent=lastMatches.length;$('statgroups').textContent=(lastRegex?((lastRegex.source.match(/\((?!\?)/g)||[]).length):0);
+  $('matches').innerHTML=lastMatches.length?lastMatches.map((x,i)=>'<div class="matchitem"><div class="matchtop"><span>Match '+(i+1)+'</span><span>Index '+x.index+' · length '+x.value.length+'</span></div><div class="matchvalue">'+(x.value===''?'(empty match)':esc(x.value))+'</div>'+(x.groups.length?'<div class="groups">'+x.groups.map((g,j)=>'Group '+(j+1)+': <span>'+(g===undefined?'undefined':esc(g))+'</span>').join(' · ')+'</div>':'')+(x.named?'<div class="groups">Named: <span>'+esc(JSON.stringify(x.named))+'</span></div>':'')+'</div>').join(''):'<div class="empty">No matches found.</div>';
+  explain(p);
+ }
+ function preview(){try{const re=new RegExp(pattern.value,getFlags());$('replacepreview').textContent=test.value.replace(re,$('replacement').value)}catch(e){$('replacepreview').textContent='Regex error: '+e.message}}
+ $('run').addEventListener('click',run);$('pattern').addEventListener('input',run);$('test').addEventListener('input',run);document.querySelectorAll('.flag input').forEach(x=>x.addEventListener('change',run));$('replacebtn').addEventListener('click',preview);$('replacement').addEventListener('input',preview);
+ $('clear').addEventListener('click',()=>{pattern.value='';test.value='';$('replacement').value='';run();preview()});$('sample').addEventListener('click',()=>{pattern.value='(\\w+)@(\\w+\\.\\w+)';test.value='Contact: hardik@gmail.com\nStudent: abc123@ljku.edu.in\nInvalid: abc@';$('replacement').value='$1 [at] $2';run();preview()});
+ $('copytext').addEventListener('click',()=>copy(test.value));$('copyreplace').addEventListener('click',()=>copy($('replacepreview').textContent));
+ function copy(s){if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(s).then(()=>{status.textContent='Copied to clipboard';status.className='status good'}).catch(()=>fallback(s));else fallback(s)}
+ function fallback(s){const t=document.createElement('textarea');t.value=s;document.body.appendChild(t);t.select();try{document.execCommand('copy');status.textContent='Copied'}catch(e){status.textContent='Copy unavailable; select text manually'}document.body.removeChild(t)}
+ // Tab navigation
+ document.querySelectorAll('.tabbtn').forEach(btn=>btn.addEventListener('click',()=>{
+  document.querySelectorAll('.tabbtn').forEach(b=>b.classList.toggle('active',b===btn));
+  document.querySelectorAll('.tabpage').forEach(p=>p.classList.toggle('active',p.id===btn.dataset.tab+'-page'));
+ }));
+ const catSelect=$('sample-category');[...new Set(samples.map(x=>x.category))].forEach(c=>{const o=document.createElement('option');o.value=c;o.textContent=c;catSelect.appendChild(o)});
+ function renderSamples(){
+  const q=$('sample-search').value.toLowerCase().trim(),cat=catSelect.value,level=$('sample-level').value;
+  const filtered=samples.filter(x=>(cat==='all'||x.category===cat)&&(level==='all'||x.level===level)&&(!q||[x.title,x.category,x.concept,x.pattern,x.task].join(' ').toLowerCase().includes(q)));
+  $('sample-count').textContent=`Showing ${filtered.length} of ${samples.length} samples`;
+  $('sample-grid').innerHTML=filtered.map(x=>`<article class="samplecard"><h3>${x.id}. ${esc(x.title)}</h3><div class="samplemeta"><span class="sampletag">${esc(x.category)}</span><span class="sampletag">${esc(x.level)}</span></div><p class="sampledesc">${esc(x.concept)}</p><div class="samplecode"><strong>Pattern</strong> /${esc(x.pattern)}/${esc(x.flags)}<br><strong>Try on</strong><br>${esc(x.text)}</div><p class="sampledesc"><strong>Task:</strong> ${esc(x.task)}</p>${x.replacement?`<div class="samplecode"><strong>Replacement</strong> ${esc(x.replacement)}</div>`:''}<div class="sampleactions"><button class="btn primary" data-load-sample="${x.id}">Load in tester</button>${x.category==='Splitting'?`<button class="btn" data-split-sample="${x.id}">Preview split</button>`:''}<span class="small">Example ${x.id} / ${samples.length}</span></div>${x.category==='Splitting'?`<div class="samplecode" id="split-output-${x.id}" hidden></div>`:''}</article>`).join('')||'<div class="noresults">No samples match your search. Try another keyword or category.</div>';
+  $('sample-grid').querySelectorAll('[data-split-sample]').forEach(b=>b.addEventListener('click',()=>{
+   const x=samples.find(y=>y.id===Number(b.dataset.splitSample)),out=$('split-output-'+x.id);
+   try{const pieces=x.text.split(new RegExp(x.pattern,x.flags));out.hidden=false;out.textContent='Split result ('+pieces.length+' items):\n'+JSON.stringify(pieces,null,2)}catch(e){out.hidden=false;out.textContent='Split error: '+e.message}
+  }));
+  $('sample-grid').querySelectorAll('[data-load-sample]').forEach(b=>b.addEventListener('click',()=>{
+   const x=samples.find(y=>y.id===Number(b.dataset.loadSample));pattern.value=x.pattern;test.value=x.text;$('replacement').value=x.replacement;
+   ['g','i','m','s','u','y'].forEach(f=>$('flag-'+f).checked=x.flags.includes(f));
+   document.querySelector('[data-tab="tester"]').click();run();preview();window.scrollTo({top:0,behavior:'smooth'});
+  }));
+ }
+ $('sample-search').addEventListener('input',renderSamples);catSelect.addEventListener('change',renderSamples);$('sample-level').addEventListener('change',renderSamples);renderSamples();
+ run();preview();
+})();
+</script>
+</body>
+</html>

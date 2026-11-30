@@ -1,0 +1,9 @@
+Suggested repository settings
+
+Repository name: regex-lab-offline
+Short description: A free, self-contained offline regex tester and progressive learning playground for students.
+Suggested topics: regex, regular-expressions, regex-tester, regex101-alternative, offline, javascript, html, education, learning-tool, regex-practice
+
+Recommended visibility: Public
+Recommended license: MIT
+GitHub Pages: Settings → Pages → Deploy from a branch → main → /(root)
